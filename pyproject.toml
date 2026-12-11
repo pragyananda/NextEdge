@@ -1,0 +1,23 @@
+[project]
+name = "gapgraph"
+version = "0.1.0"
+description = "Find research gaps with a Relate graph: concepts that should meet but never have"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "relate-db>=1.6.0",
+    "requests>=2.31",
+    "mcp>=2.0",
+    "neo4j-viz>=1.0",
+]
+
+[project.scripts]
+gapgraph = "gapgraph.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["gapgraph"]
