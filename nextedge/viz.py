@@ -77,7 +77,7 @@ def _panel(explanation: dict, verified: dict | None) -> str:
         "<div style='position:fixed;top:12px;left:12px;z-index:10;max-width:620px;padding:12px 16px;"
         "background:rgba(255,255,255,.94);border:1px solid #ddd;border-radius:10px;"
         "font:14px/1.45 system-ui,sans-serif;color:#222;box-shadow:0 2px 10px rgba(0,0,0,.08)'>"
-        f"<div style='font-size:18px;font-weight:600'>GapGraph · {a} × {c}</div>"
+        f"<div style='font-size:18px;font-weight:600'>NextEdge · {a} × {c}</div>"
         f"<div>{line}</div>{intro}"
         f"<div style='margin-top:6px;font-size:12px;color:#555'>{legend}"
         f"<span style='display:inline-block;width:18px;height:3px;background:{MISSING};margin:0 4px 3px 10px'></span>"
@@ -90,7 +90,7 @@ def write_html(explanation: dict, out: str | Path, verified: dict | None = None)
     out.parent.mkdir(parents=True, exist_ok=True)
     page = gap_graph(explanation, verified).render(height="100vh", theme="light").data
     page = page.replace("<title>neo4j-viz</title>",
-                        f"<title>GapGraph: {html.escape(explanation['a']['name'])} × "
+                        f"<title>NextEdge: {html.escape(explanation['a']['name'])} × "
                         f"{html.escape(explanation['c']['name'])}</title>", 1)
     page = page.replace("<body>", "<body style='margin:0'>" + _panel(explanation, verified), 1)
     out.write_text(page)

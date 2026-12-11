@@ -60,11 +60,11 @@ Who could close it:
 | retrieval-augmented generation | 107 | 97% | 2021 |
 | hallucinations | 12 | 92% | 2023 |
 
-## Backtest: would GapGraph have seen it coming?
+## Backtest: would NextEdge have seen it coming?
 
 Graph rebuilt from papers up to the cutoff; precision@20 = share of the top 20 predicted gaps that were first studied together after the cutoff.
 
-| Cutoff | GapGraph | Popularity baseline | Random |
+| Cutoff | NextEdge | Popularity baseline | Random |
 |---|---|---|---|
 | 2019 | 45% | 45% | 7.7% |
 | 2020 | 60% | 35% | 5.4% |

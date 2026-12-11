@@ -82,12 +82,12 @@ def write(store_path: str, top: int = 10, offline: bool = False) -> Path:
         lines.append(f"| {_md_escape(r['name'])} | {r['papers']} | {int(100 * r['recent_share'])}% | {r['first_year']} |")
     lines += [
         "",
-        "## Backtest: would GapGraph have seen it coming?",
+        "## Backtest: would NextEdge have seen it coming?",
         "",
         "Graph rebuilt from papers up to the cutoff; precision@20 = share of the top 20 predicted gaps "
         "that were first studied together after the cutoff.",
         "",
-        "| Cutoff | GapGraph | Popularity baseline | Random |",
+        "| Cutoff | NextEdge | Popularity baseline | Random |",
         "|---|---|---|---|",
     ]
     for r in bt:

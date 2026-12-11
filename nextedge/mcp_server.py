@@ -1,4 +1,4 @@
-"""MCP server: lets any AI agent (Claude Code, Claude Desktop, Cursor, ...) use GapGraph.
+"""MCP server: lets any AI agent (Claude Code, Claude Desktop, Cursor, ...) use NextEdge.
 
 Every tool opens the Relate store, answers, and closes it again, so the agent always
 reads the current file and nothing holds the single-file lock between calls.
@@ -17,9 +17,9 @@ from . import evaluate, gaps, openalex, store
 ROOT = Path(__file__).resolve().parent.parent
 STORES = ROOT / "stores"
 MAX_ROWS = 100
-_default_store = os.environ.get("GAPGRAPH_STORE", str(STORES / "knowledge-graph.rl"))
+_default_store = os.environ.get("NEXTEDGE_STORE", str(STORES / "knowledge-graph.rl"))
 
-INSTRUCTIONS = """GapGraph finds research gaps: pairs of concepts that are each well studied, that are
+INSTRUCTIONS = """NextEdge finds research gaps: pairs of concepts that are each well studied, that are
 almost never studied together, and that many shared neighbour concepts connect.
 
 Workflow:
@@ -30,7 +30,7 @@ Workflow:
    both concepts. Do not invent papers. Present gaps as hypotheses to check, not as facts.
 run_cypher answers anything else; call graph_schema first."""
 
-server = MCPServer("gapgraph", instructions=INSTRUCTIONS)
+server = MCPServer("nextedge", instructions=INSTRUCTIONS)
 
 
 def _store_path(name: str | None) -> str:

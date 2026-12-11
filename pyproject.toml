@@ -1,5 +1,5 @@
 [project]
-name = "gapgraph"
+name = "nextedge"
 version = "0.1.0"
 description = "Find research gaps with a Relate graph: concepts that should meet but never have"
 readme = "README.md"
@@ -13,11 +13,11 @@ dependencies = [
 ]
 
 [project.scripts]
-gapgraph = "gapgraph.cli:main"
+nextedge = "nextedge.cli:main"
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
-packages = ["gapgraph"]
+packages = ["nextedge"]

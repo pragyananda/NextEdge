@@ -1,13 +1,13 @@
-"""gapgraph: find research gaps with a Relate graph.
+"""nextedge: find research gaps with a Relate graph.
 
-  gapgraph build "knowledge graph"          fetch papers from OpenAlex, build the store
-  gapgraph gaps                             verified gaps, best first
-  gapgraph explain "A" "C" --html out.html  why A and C are a gap, and who could close it
-  gapgraph rising                           concepts with the most momentum
-  gapgraph backtest                         would we have predicted what came next?
-  gapgraph report                           markdown report + HTML for the top gap
-  gapgraph cypher "MATCH ..."               run your own read-only Cypher
-  gapgraph mcp                              serve all of this to an AI agent over MCP
+  nextedge build "knowledge graph"          fetch papers from OpenAlex, build the store
+  nextedge gaps                             verified gaps, best first
+  nextedge explain "A" "C" --html out.html  why A and C are a gap, and who could close it
+  nextedge rising                           concepts with the most momentum
+  nextedge backtest                         would we have predicted what came next?
+  nextedge report                           markdown report + HTML for the top gap
+  nextedge cypher "MATCH ..."               run your own read-only Cypher
+  nextedge mcp                              serve all of this to an AI agent over MCP
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from pathlib import Path
 from . import evaluate, gaps, openalex, store
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_STORE = os.environ.get("GAPGRAPH_STORE", str(ROOT / "stores" / "knowledge-graph.rl"))
+DEFAULT_STORE = os.environ.get("NEXTEDGE_STORE", str(ROOT / "stores" / "knowledge-graph.rl"))
 
 
 def slug(text: str) -> str:
@@ -31,7 +31,7 @@ def slug(text: str) -> str:
 
 def _open(path: str, read_only: bool = True):
     if not Path(path).exists():
-        sys.exit(f"No store at {path}. Build one first: gapgraph build \"<topic>\"")
+        sys.exit(f"No store at {path}. Build one first: nextedge build \"<topic>\"")
     db = store.connect(path, read_only=read_only)
     return db, db.cursor()
 
@@ -48,7 +48,7 @@ def cmd_build(args) -> None:
         sys.exit("No papers found (offline mode needs a cached corpus).")
     print(f"Building Relate store {path}")
     store.build(path, args.topic, works, args.year_from, args.year_to)
-    print(f"Done. Next: gapgraph gaps --store {path}")
+    print(f"Done. Next: nextedge gaps --store {path}")
 
 
 def cmd_info(args) -> None:
@@ -80,7 +80,7 @@ def cmd_gaps(args) -> None:
         if v:
             print(f"    all of OpenAlex: {v['papers_a']:,} papers on A, {v['papers_c']:,} on C, "
                   f"only {v['papers_both']:,} on both ({100 * g['global_share']:.2f}% of the smaller)")
-    print(f"\nExplain one: gapgraph explain \"{found[0]['a']}\" \"{found[0]['c']}\" --html gap.html")
+    print(f"\nExplain one: nextedge explain \"{found[0]['a']}\" \"{found[0]['c']}\" --html gap.html")
 
 
 def cmd_explain(args) -> None:
@@ -156,14 +156,14 @@ def cmd_backtest(args) -> None:
         return _print_json(results)
     print(f"Backtest on '{info['topic']}': train on papers up to the cutoff, "
           f"check which predicted gaps were published afterwards\n")
-    print(f"{'cutoff':>6} {'k':>4} {'GapGraph':>9} {'popularity':>11} {'random':>7} {'vs random':>10}")
+    print(f"{'cutoff':>6} {'k':>4} {'NextEdge':>9} {'popularity':>11} {'random':>7} {'vs random':>10}")
     for r in results:
         print(f"{r['cutoff']:>6} {r['k']:>4} {r['precision_at_k']:>9.0%} {r['popularity_precision']:>11.0%} "
               f"{r['random_precision']:>7.1%} {str(r['lift_vs_random']) + 'x':>10}")
     for k in sorted({r["k"] for r in results}):
         rows = [r for r in results if r["k"] == k]
         mean = lambda key: sum(r[key] for r in rows) / len(rows)
-        print(f"  mean precision@{k}: GapGraph {mean('precision_at_k'):.0%}, "
+        print(f"  mean precision@{k}: NextEdge {mean('precision_at_k'):.0%}, "
               f"popularity {mean('popularity_precision'):.0%}, random {mean('random_precision'):.1%}")
 
 
@@ -187,7 +187,7 @@ def cmd_mcp(args) -> None:
 
 
 def main(argv=None) -> None:
-    p = argparse.ArgumentParser(prog="gapgraph", description=__doc__,
+    p = argparse.ArgumentParser(prog="nextedge", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--store", default=DEFAULT_STORE, help="Relate store (.rl file or directory)")
     sub = p.add_subparsers(dest="cmd", required=True)

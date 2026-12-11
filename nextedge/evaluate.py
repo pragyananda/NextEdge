@@ -1,7 +1,7 @@
-"""Backtest: would GapGraph have predicted the connections science made later?
+"""Backtest: would NextEdge have predicted the connections science made later?
 
 For a cutoff year Y we rebuild the graph from papers published up to Y in an
-in-memory Relate store, rank the gaps exactly as `gapgraph gaps` does, and check
+in-memory Relate store, rank the gaps exactly as `nextedge gaps` does, and check
 which predicted pairs were first studied together in a paper published after Y.
 
 Baselines over the same candidate pool (eligible concepts, not yet connected, not

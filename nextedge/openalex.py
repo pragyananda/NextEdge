@@ -1,6 +1,6 @@
 """OpenAlex client with an on-disk cache.
 
-Every response is trimmed to the fields GapGraph uses and written under
+Every response is trimmed to the fields NextEdge uses and written under
 data/cache/, so a corpus can be rebuilt offline and judges never need an API key.
 Set OPENALEX_API_KEY to use your own free key instead of the shared daily budget.
 """

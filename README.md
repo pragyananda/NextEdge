@@ -1,11 +1,11 @@
-# GapGraph
+# NextEdge
 
-**Find the research questions nobody has asked yet: concepts that science keeps connecting through everything around them, but never to each other.**
+**Predict the next edge in science.** Find the research questions nobody has asked yet: concepts that science keeps connecting through everything around them, but never to each other.
 
-GapGraph turns a research field into a Relate graph of papers, concepts, authors and citations. It then finds pairs of concepts that are each well studied and linked by dozens of shared neighbour concepts, yet almost never studied together. Every gap is checked against all ~250M works in OpenAlex, explained with the papers behind each hop, paired with the researchers who could close it, and served to AI agents over MCP.
+NextEdge turns a research field into a Relate graph of papers, concepts, authors and citations. It then finds pairs of concepts that are each well studied and linked by dozens of shared neighbour concepts, yet almost never studied together. Every gap is checked against all ~250M works in OpenAlex, explained with the papers behind each hop, paired with the researchers who could close it, and served to AI agents over MCP.
 
 ```text
-$ gapgraph explain "hallucination mitigation" "knowledge graph completion"
+$ nextedge explain "hallucination mitigation" "knowledge graph completion"
 
 hallucination mitigation  ×  knowledge graph completion
 Studied together in all of OpenAlex: 0 papers (A alone 821, C alone 2,224)
@@ -50,7 +50,7 @@ The relationships that matter:
 (:Corpus {topic, year_from, year_to, papers, built_at})
 ```
 
-The heart of GapGraph is one Cypher query run in-process by Relate ([gapgraph/gaps.py](gapgraph/gaps.py)):
+The heart of NextEdge is one Cypher query run in-process by Relate ([nextedge/gaps.py](nextedge/gaps.py)):
 
 ```cypher
 MATCH (a:Keyword)-[r1:CO_OCCURS]-(b:Keyword)-[r2:CO_OCCURS]-(c:Keyword)
@@ -71,9 +71,9 @@ Relate also does the rest of the graph work: the `CO_OCCURS` layer is derived wi
 
 ## Does it work? A backtest
 
-A gap finder is only useful if its gaps are real. To test that, GapGraph rebuilds the graph from papers published up to a cutoff year, predicts the top gaps, and checks how many were first studied together in a paper published **after** the cutoff. Two baselines get the same candidate pool: random pairs, and popularity (pairs of the most-published concepts).
+A gap finder is only useful if its gaps are real. To test that, NextEdge rebuilds the graph from papers published up to a cutoff year, predicts the top gaps, and checks how many were first studied together in a paper published **after** the cutoff. Two baselines get the same candidate pool: random pairs, and popularity (pairs of the most-published concepts).
 
-| Cutoff | GapGraph precision@20 | Popularity | Random |
+| Cutoff | NextEdge precision@20 | Popularity | Random |
 |---|---|---|---|
 | 2019 | 45% | 45% | 7.7% |
 | 2020 | 60% | 35% | 5.4% |
@@ -81,24 +81,24 @@ A gap finder is only useful if its gaps are real. To test that, GapGraph rebuild
 | 2022 | 40% | 30% | 3.1% |
 | **Mean** | **50%** | **36%** | **5.2%** |
 
-At k = 50 the mean is 36% against 30% (popularity) and 5.2% (random). Graph structure alone (Adamic-Adar over the bridges) was roughly level with popularity, at 39% mean precision@20. Multiplying structure by popularity and momentum is what pulls clearly ahead. Reproduce with `gapgraph backtest`.
+At k = 50 the mean is 36% against 30% (popularity) and 5.2% (random). Graph structure alone (Adamic-Adar over the bridges) was roughly level with popularity, at 39% mean precision@20. Multiplying structure by popularity and momentum is what pulls clearly ahead. Reproduce with `nextedge backtest`.
 
 ## Setup and run
 
 Prerequisites: Python 3.10+. No database server, no API key, no network needed for the commands below: the store and the OpenAlex responses it was built from are in the repo.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/gapgraph && cd gapgraph
+git clone https://github.com/pragyananda/NextEdge && cd NextEdge
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 
-gapgraph info                       # what is in the graph
-gapgraph gaps --offline             # verified gaps, best first
-gapgraph explain "hallucination mitigation" "knowledge graph completion" --html gap.html
-gapgraph rising                     # concepts with the most momentum
-gapgraph backtest                   # the evaluation above
-gapgraph report --offline           # reports/knowledge-graph.md + an interactive HTML view
-gapgraph cypher "MATCH (k:Keyword {name: 'GraphRAG'})-[r:CO_OCCURS]-(o)
+nextedge info                       # what is in the graph
+nextedge gaps --offline             # verified gaps, best first
+nextedge explain "hallucination mitigation" "knowledge graph completion" --html gap.html
+nextedge rising                     # concepts with the most momentum
+nextedge backtest                   # the evaluation above
+nextedge report --offline           # reports/knowledge-graph.md + an interactive HTML view
+nextedge cypher "MATCH (k:Keyword {name: 'GraphRAG'})-[r:CO_OCCURS]-(o)
                  RETURN o.name AS concept, r.n AS papers ORDER BY papers DESC LIMIT 5"
 ```
 
@@ -107,8 +107,8 @@ gapgraph cypher "MATCH (k:Keyword {name: 'GraphRAG'})-[r:CO_OCCURS]-(o)
 **A new field** (needs network; about a minute):
 
 ```bash
-gapgraph build "microplastics"      # writes stores/microplastics.rl
-gapgraph --store stores/microplastics.rl gaps
+nextedge build "microplastics"      # writes stores/microplastics.rl
+nextedge --store stores/microplastics.rl gaps
 ```
 
 OpenAlex gives every IP address a small free daily budget. For more, get a free key at [openalex.org/settings/api](https://openalex.org/settings/api) and `export OPENALEX_API_KEY=...`.
@@ -116,13 +116,13 @@ OpenAlex gives every IP address a small free daily budget. For more, get a free 
 ### Use it from an AI agent (MCP)
 
 ```bash
-claude mcp add gapgraph -- "$(pwd)/.venv/bin/gapgraph" mcp     # Claude Code
+claude mcp add nextedge -- "$(pwd)/.venv/bin/nextedge" mcp     # Claude Code
 ```
 
 or in Claude Desktop / Cursor:
 
 ```json
-{ "mcpServers": { "gapgraph": { "command": "/absolute/path/to/gapgraph/.venv/bin/gapgraph", "args": ["mcp"] } } }
+{ "mcpServers": { "nextedge": { "command": "/absolute/path/to/NextEdge/.venv/bin/nextedge", "args": ["mcp"] } } }
 ```
 
 Tools: `list_stores`, `corpus_info`, `find_gaps`, `explain_gap`, `rising_concepts`, `backtest`, `graph_schema`, `run_cypher` (read-only, max 100 rows), `build_corpus`. Prompt: `research_proposal(concept_a, concept_c)`, which drafts a one-page proposal for a gap using only the graph's evidence. Then ask your agent: *"What are the open gaps in knowledge graph research, and who could work on the top one?"*
@@ -132,7 +132,7 @@ Tools: `list_stores`, `corpus_info`, `find_gaps`, `explain_gap`, `rising_concept
 | Path | What |
 |---|---|
 | `stores/knowledge-graph.rl` | The Relate store: 2,400 papers, 8,622 concepts, 9,204 authors, 56,858 studied-together pairs, 11,367 citations |
-| `data/cache/works/*.json` | The OpenAlex responses it was built from (trimmed), so `gapgraph build ... --offline` reproduces the store exactly |
+| `data/cache/works/*.json` | The OpenAlex responses it was built from (trimmed), so `nextedge build ... --offline` reproduces the store exactly |
 | `data/cache/verify.json` | Global paper counts used to verify gaps |
 | `reports/knowledge-graph.md` | Generated report: verified gaps, the top gap explained, momentum, backtest |
 | `reports/knowledge-graph-top-gap.html` | Interactive view of the top gap |
@@ -150,7 +150,7 @@ print(db.execute("MATCH (p:Paper)-[:HAS_KEYWORD]->(k:Keyword {name: 'GraphRAG'})
 ```mermaid
 flowchart LR
   OA[OpenAlex API] -->|200 most-cited papers per year| C[(data/cache)]
-  C --> B[gapgraph build]
+  C --> B[nextedge build]
   B -->|UNWIND ... MERGE| R[(Relate store .rl)]
   R -->|Cypher: A–B–C with no A–C| G[candidate gaps]
   G -->|phrase search, all of OpenAlex| V[verified gaps]
